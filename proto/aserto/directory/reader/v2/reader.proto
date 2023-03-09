@@ -30,7 +30,7 @@ message GetObjectTypesResponse {
 
 message GetObjectsRequest {
     string type                                                 = 1;    // object type
-    optional string id                                          = 2;    // object identifier
+    string id                                                   = 2;    // object identifier
 }
 
 message GetObjectsResponse {
