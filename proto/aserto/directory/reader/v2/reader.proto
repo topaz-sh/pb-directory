@@ -19,7 +19,8 @@ service Reader {
 }
 
 message GetManifestRequest {
-    aserto.directory.common.v2.Model model                      = 1;    // model
+    string name                                                 = 1;    // manifest name
+    string schema_version                                       = 2;    // manifest schema version
 }
 
 message GetManifestResponse {
