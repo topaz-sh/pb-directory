@@ -11,78 +11,53 @@ import "google/protobuf/timestamp.proto";
 message MetaData {
     google.protobuf.Timestamp created_at                = 21;   // created at timestamp (UTC)
     google.protobuf.Timestamp updated_at                = 22;   // last updated timestamp (UTC)
-    google.protobuf.Timestamp deleted_at                = 23;   // deleted timestamp (UTC)
     string hash                                         = 24;   // object instance hash
     string owner                                        = 25;   // data owner identifier (cs-string)
 }
 
 message Manifest {
-    // authorization model info
-    Model model                                         = 1;
-    // object types of the manifest
-    map<string, ObjectType> object_types                = 2;    
-}
-
-message Model {
-    // manifest name
-    string name                                         = 1;    
-    // manifest schema version
-    string version                                      = 2;  
+    string name                                         = 1;    // manifest name
+    string schema_version                               = 2;    // manifest schema version
+    repeated ObjectType object_types                    = 3;    // collection of object types
 }
 
 message ObjectType {
     string name                                         = 1;    // object type name (unique, lc-string)
-    map<string, RelationType> relations                 = 2;    // relations types of the object type
-    map<string, repeated string> permissions             = 3;    // permissions types of the object type
-    bool concrete                                       = 4;    // is this a concrete object type (vs. abstract)
+    repeated RelationType relations                     = 2;    // collection of relation types
+    repeated PermissionType permissions                 = 3;    // collection of permission types
+    bool concrete                                       = 4;    // object instances of the given type are concrete or referenced (default false, implying referenced)
 }
 
 message RelationType {
-    string name                                         = 1;    // relation type name
-    oneof x {
-        string direct                                   = 2;    // direct relation (this)
-        Union  union                                    = 3;    // union 
-        Intersection intersection                       = 4;    // intersection
-        Exclusion exclusion                             = 5;    // exclusion
-        Wildcard wildcard                               = 6;    // wildcard
-    }
-}
-
-message Direct {
-    string relation                                     = 1;
-}
-
-message Union {
-    repeated string relation                            = 1;
-}
-
-message Intersection {
-    repeated string relation                            = 1;
-}
-
-message Exclusion {
-    string base                                         = 1;    //
-    string subtract                                     = 2;    //
-}
-
-message Wildcard {
+    string name                                         = 1;    // relation name (unique, lc-string)
+    string definition                                   = 2;    // relation definition
 }
 
 message PermissionType {
-    repeated string permissions                         = 1;    // permissions are none directly assignable relations
+    string name                                         = 1;    // permission name (unique, lc-string)
+    string definition                                   = 2;    // permission definition
 }
 
 message Object {
     string id                                           = 1;    // external object id (cs-string)
-    string type                                         = 2;    // object type name (cs-string), must reference an existing object type
+    string type                                         = 2;    // object type name (lc-string), must reference an existing object type
     google.protobuf.Struct properties                   = 4;    // optional property bag
-    map<string, string> keys                            = 5;    // optional alternative external lookup keys, uniqueness is (type + value) pair
+    map<string, string> keys                            = 5;    // optional alternative external lookup keys, the map value is used to denote the type of key, for example email address or phone number.
 }
 
 message Relation {
-    string subject_type                                 = 1;    // subject (object) type, must reference an existing object type
-    string subject_id                                   = 2;    // subject identifier (cs-string)
-    string relation                                     = 3;    // relation, must be a valid relation of the object type
-    string object_type                                  = 4;    // object (object) type, must reference an existing object type
-    string object_id                                    = 5;    // object identifier (cs-string)
+    ObjectIdentifier object                             = 1;    // object identifier
+    string relation                                     = 2;    // relation, must be a valid relation of the object type
+    SubjectIdentifier subject                           = 3;    // subject identifier
+}
+
+message ObjectIdentifier {
+    string type                                         = 1;    // object type name (lc-string), must reference an existing object type
+    string id                                           = 2;    // object identifier (cs-string)
+}
+
+message SubjectIdentifier {
+    string type                                         = 1;    // subject type name (lc-string), must reference an existing object type
+    string id                                           = 2;    // subject identifier (cs-string)
+    optional string relation                            = 3;    // optional subject relation (lc-string), used to identify the sub-relation (type:id#relation) like group:admins#members.
 }

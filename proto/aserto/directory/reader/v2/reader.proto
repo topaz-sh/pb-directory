@@ -7,17 +7,23 @@ option go_package = "github.com/aserto-dev/go-directory/aserto/directory/reader/
 import "aserto/directory/common/v2/common.proto";
 
 service Reader {
-    // object type metadata methods
+    rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {};
+
     rpc GetObjectTypes(GetObjectTypesRequest) returns (GetObjectTypesResponse) {};
     
-    // object methods
     rpc GetObjects(GetObjectsRequest) returns (GetObjectsResponse) {};
     
-    // relation methods
     rpc GetRelations(GetRelationsRequest) returns (GetRelationsResponse) {};
     
-    // check methods
     rpc Check(CheckRequest) returns (CheckResponse) {};
+}
+
+message GetManifestRequest {
+    aserto.directory.common.v2.Model model                      = 1;    // model
+}
+
+message GetManifestResponse {
+    aserto.directory.common.v2.Manifest result                  = 1;    // manifest
 }
 
 message GetObjectTypesRequest {
@@ -29,8 +35,7 @@ message GetObjectTypesResponse {
 }
 
 message GetObjectsRequest {
-    string type                                                 = 1;    // object type
-    string id                                                   = 2;    // object identifier
+    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
 }
 
 message GetObjectsResponse {
@@ -38,11 +43,9 @@ message GetObjectsResponse {
 }
 
 message GetRelationsRequest {
-    optional string subject_type                                = 1;    // subject (object) type
-    optional string subject_id                                  = 2;    // subject identifier
-    optional string relation                                    = 3;    // relation type
-    optional string object_type                                 = 4;    // object (object) type
-    optional string object_id                                   = 5;    // object identifier
+    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
+    string relation                                             = 2;    // relation
+    aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
 }
 
 message GetRelationsResponse {
@@ -50,13 +53,11 @@ message GetRelationsResponse {
 }
 
 message CheckRequest {
-    string subject                                              = 1;    // subject
+    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
     string relation                                             = 2;    // relation
-    string object                                               = 3;    // object
-    bool trace                                                  = 7;    // collect trace information
+    aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
 }
 
 message CheckResponse { 
     bool check                                                  = 1;    // check result (BOOL)
-    repeated string trace                                       = 2;    // trace information
 }
