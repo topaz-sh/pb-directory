@@ -25,7 +25,7 @@ message ObjectType {
     string name                                         = 1;    // object type name (unique, lc-string)
     repeated RelationType relations                     = 2;    // collection of relation types
     repeated PermissionType permissions                 = 3;    // collection of permission types
-    bool concrete                                       = 4;    // object instances of the given type are concrete or referenced (default false, implying referenced)
+    google.protobuf.Struct properties                   = 4;    // optional property bag     
 }
 
 message RelationType {
@@ -39,15 +39,14 @@ message PermissionType {
 }
 
 message Object {
-    string id                                           = 1;    // external object id (cs-string)
-    string type                                         = 2;    // object type name (lc-string), must reference an existing object type
+    ObjectIdentifier id                                 = 1;    // object identifier
     google.protobuf.Struct properties                   = 4;    // optional property bag
     map<string, string> keys                            = 5;    // optional alternative external lookup keys, the map value is used to denote the type of key, for example email address or phone number.
 }
 
 message Relation {
     ObjectIdentifier object                             = 1;    // object identifier
-    string relation                                     = 2;    // relation, must be a valid relation of the object type
+    string name                                         = 2;    // relation, must be a valid relation of object.type
     SubjectIdentifier subject                           = 3;    // subject identifier
 }
 
@@ -56,7 +55,18 @@ message ObjectIdentifier {
     string id                                           = 2;    // object identifier (cs-string)
 }
 
+message ObjectSelector {
+    string type                                         = 1;    // object type name (lc-string), must reference an existing object type
+    string id                                           = 2;    // object identifier (cs-string)
+}
+
 message SubjectIdentifier {
+    string type                                         = 1;    // subject type name (lc-string), must reference an existing object type
+    string id                                           = 2;    // subject identifier (cs-string)
+    optional string relation                            = 3;    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+}
+
+message SubjectSelector {
     string type                                         = 1;    // subject type name (lc-string), must reference an existing object type
     string id                                           = 2;    // subject identifier (cs-string)
     optional string relation                            = 3;    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).

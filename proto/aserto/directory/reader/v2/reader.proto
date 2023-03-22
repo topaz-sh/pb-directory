@@ -36,7 +36,7 @@ message GetObjectTypesResponse {
 }
 
 message GetObjectsRequest {
-    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
+    aserto.directory.common.v2.ObjectSelector object            = 1;    // object
 }
 
 message GetObjectsResponse {
@@ -44,9 +44,9 @@ message GetObjectsResponse {
 }
 
 message GetRelationsRequest {
-    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
-    string relation                                             = 2;    // relation
-    aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
+    aserto.directory.common.v2.ObjectSelector object            = 1;    // object
+    string relation                                             = 2;    // relation name
+    aserto.directory.common.v2.SubjectSelector subject          = 3;    // subject
 }
 
 message GetRelationsResponse {
@@ -55,7 +55,7 @@ message GetRelationsResponse {
 
 message CheckRequest {
     aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
-    string relation                                             = 2;    // relation
+    string relation                                             = 2;    // relation name
     aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
 }
 

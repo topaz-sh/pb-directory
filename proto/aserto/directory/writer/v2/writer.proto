@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package aserto.directory.writer.v2;
 
-option go_package = "github.com/aserto-dev/go-directory/aserto/directory/writer/v2;writer"; 
+option go_package = "github.com/aserto-dev/go-directory/aserto/directory/writer/v2;writer";
 
 import "google/protobuf/empty.proto";
 
@@ -12,11 +12,11 @@ service Writer {
     // object type metadata methods
     rpc SetObjectType(SetObjectTypeRequest) returns (SetObjectTypeResponse) {};
     rpc DeleteObjectType(DeleteObjectTypeRequest) returns (DeleteObjectTypeResponse) {};
-    
+
     // object methods
     rpc SetObject(SetObjectRequest) returns (SetObjectResponse) {};
     rpc DeleteObject(DeleteObjectRequest) returns (DeleteObjectResponse) {};
-    
+
     // relation methods
     rpc SetRelation(SetRelationRequest) returns (SetRelationResponse) {};
     rpc DeleteRelation(DeleteRelationRequest) returns (DeleteRelationResponse) {};
@@ -40,36 +40,34 @@ message DeleteObjectTypeResponse {
     
 message SetObjectRequest {
     aserto.directory.common.v2.Object object                    = 1;    // object instance
-}   
+}
     
 message SetObjectResponse { 
     aserto.directory.common.v2.Object result                    = 1;    // object instance
-}   
+}
     
 message DeleteObjectRequest {
-    string id                                                   = 1;    // object instance identifier
-}   
+    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
+}
     
 message DeleteObjectResponse {  
     google.protobuf.Empty result                                = 1;    // empty result
-}   
+}
     
 message SetRelationRequest {    
     aserto.directory.common.v2.Relation relation                = 1;    // relation instance
-}   
+}
     
 message SetRelationResponse {   
     aserto.directory.common.v2.Relation result                  = 1;    // relation instance
-}   
+}
     
 message DeleteRelationRequest {
-    string subject_type                                         = 1;    // subject (object) type
-    string subject_id                                           = 2;    // subject identifier
-    string relation                                             = 3;    // relation type
-    string object_type                                          = 4;    // object (object) type
-    string object_id                                            = 5;    // object identifier
-}   
+    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
+    string relation                                             = 2;    // relation name
+    aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
+}
     
 message DeleteRelationResponse {    
     google.protobuf.Empty result                                = 1;    // empty result
-}   
+}
