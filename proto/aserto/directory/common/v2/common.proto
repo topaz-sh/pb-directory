@@ -7,67 +7,121 @@ option go_package = "github.com/aserto-dev/go-directory/aserto/directory/common/
 import "google/protobuf/descriptor.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
 
 message MetaData {
-    google.protobuf.Timestamp created_at                = 21;   // created at timestamp (UTC)
-    google.protobuf.Timestamp updated_at                = 22;   // last updated timestamp (UTC)
-    string hash                                         = 24;   // object instance hash
-    string owner                                        = 25;   // data owner identifier (cs-string)
+    // created at timestamp (UTC)
+    google.protobuf.Timestamp created_at                = 21;   
+    // last updated timestamp (UTC)
+    google.protobuf.Timestamp updated_at                = 22;   
+    // object instance eTag
+    string etag                                         = 24;   
+    // data owner identifier (cs-string)
+    string owner                                        = 25;   
 }
 
 message Manifest {
-    string name                                         = 1;    // manifest name
-    string schema_version                               = 2;    // manifest schema version
-    repeated ObjectType object_types                    = 3;    // collection of object types
+    // manifest name
+    string name                                         = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // manifest schema version
+    string schema_version                               = 2     [ (validate.rules).string.min_len = 1];    
+    // collection of object types
+    repeated ObjectType object_types                    = 3;    
 }
 
 message ObjectType {
-    string name                                         = 1;    // object type name (unique, lc-string)
-    repeated RelationType relations                     = 2;    // collection of relation types
-    repeated PermissionType permissions                 = 3;    // collection of permission types
-    google.protobuf.Struct properties                   = 4;    // optional property bag     
+    // object type name (unique, lc-string)
+    string name                                         = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // collection of relation types
+    repeated RelationType relations                     = 2;
+    // collection of permission types
+    repeated PermissionType permissions                 = 3;
+    // optional object type related annotations
+    google.protobuf.Struct annotations                  = 4;
 }
 
 message RelationType {
-    string name                                         = 1;    // relation name (unique, lc-string)
-    string definition                                   = 2;    // relation definition
+    // relation name (unique, lc-string)
+    string name                                         = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // relation definition
+    string definition                                   = 2     [ (validate.rules).string.min_len = 1];
 }
 
 message PermissionType {
-    string name                                         = 1;    // permission name (unique, lc-string)
-    string definition                                   = 2;    // permission definition
+    // permission name (unique, lc-string)
+    string name                                         = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ]; 
+    // permission definition
+    string definition                                   = 2     [ (validate.rules).string.min_len = 1];
 }
 
 message Object {
-    ObjectIdentifier id                                 = 1;    // object identifier
-    google.protobuf.Struct properties                   = 4;    // optional property bag
-    map<string, string> keys                            = 5;    // optional alternative external lookup keys, the map value is used to denote the type of key, for example email address or phone number.
+    // external object id (cs-string)
+    string id                                           = 1     [ (validate.rules).string = {max_bytes : 128} ];    
+    // object type name (lc-string), must reference an existing object type
+    string type                                         = 2     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // optional property bag
+    google.protobuf.Struct properties                   = 4     [ (validate.rules).message.required = false];
+    // optional alternative external lookup keys formatted as: type:key (types are lc-strings, keys are cs-strings)
+    repeated string keys                                = 5;
 }
 
 message Relation {
-    ObjectIdentifier object                             = 1;    // object identifier
-    string name                                         = 2;    // relation, must be a valid relation of object.type
-    SubjectIdentifier subject                           = 3;    // subject identifier
+    // object type name (lc-string), must reference an existing object type
+    string object_type                                  = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // object identifier (cs-string)
+    string object_id                                    = 2     [ (validate.rules).string.min_len = 1];
+    // relation, must be a valid relation of object.type
+    string relation                                     = 3     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // subject type name (lc-string), must reference an existing object type
+    string subject_type                                 = 4     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // subject identifier (cs-string)
+    string subject_id                                   = 5     [ (validate.rules).string.min_len = 1];
+    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+    optional string subject_relation                    = 6     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
 }
 
-message ObjectIdentifier {
-    string type                                         = 1;    // object type name (lc-string), must reference an existing object type
-    string id                                           = 2;    // object identifier (cs-string)
+// manifest selection filter, an empty filter instance selects all manifests
+message ManifestFilter {
+    // manifest name (lc-string)
+    optional string name                                = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
 }
 
-message ObjectSelector {
-    string type                                         = 1;    // object type name (lc-string), must reference an existing object type
-    string id                                           = 2;    // object identifier (cs-string)
+// object type selection filter, an empty filter instance selects all object types
+message ObjectTypeFilter {
+    // object type name (lc-string), must reference an existing object type
+    string name                                         = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
 }
 
-message SubjectIdentifier {
-    string type                                         = 1;    // subject type name (lc-string), must reference an existing object type
-    string id                                           = 2;    // subject identifier (cs-string)
-    optional string relation                            = 3;    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+// object selection filter, an empty filter instance selects all object instances
+message ObjectFilter {
+    // object type name (lc-string), must reference an existing object type
+    optional string type                                = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // object identifier (cs-string)
+    optional string id                                  = 2;    
 }
 
-message SubjectSelector {
-    string type                                         = 1;    // subject type name (lc-string), must reference an existing object type
-    string id                                           = 2;    // subject identifier (cs-string)
-    optional string relation                            = 3;    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+// subject selection filter, an empty filter instance selects all subjects
+message SubjectFilter {
+    // subject type name (lc-string), must reference an existing object type
+    optional string type                                = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // subject identifier (cs-string)
+    optional string id                                  = 2;    
+    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+    optional string relation                            = 3     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+}
+
+// relation selection filter, an empty filter instance selects all relations
+message RelationFilter {
+    // object type name (lc-string), must reference an existing object type
+    string object_type                                  = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // object identifier (cs-string)
+    string object_id                                    = 2;
+    // relation, must be a valid relation of object_type    
+    string relation                                     = 3     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // subject type name (lc-string), must reference an existing object type
+    string subject_type                                 = 4     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // subject identifier (cs-string)
+    string subject_id                                   = 5;    
+    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+    optional string subject_relation                    = 6     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
 }

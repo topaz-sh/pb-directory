@@ -5,60 +5,136 @@ package aserto.directory.reader.v2;
 option go_package = "github.com/aserto-dev/go-directory/aserto/directory/reader/v2;reader"; 
 
 import "aserto/directory/common/v2/common.proto";
+import "google/protobuf/struct.proto";
+import "validate/validate.proto";
 
 service Reader {
     rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {};
 
+    rpc GetObjectType(GetObjectTypeRequest) returns (GetObjectTypeResponse) {};
     rpc GetObjectTypes(GetObjectTypesRequest) returns (GetObjectTypesResponse) {};
     
+    rpc GetObject(GetObjectRequest) returns (GetObjectResponse) {};
     rpc GetObjects(GetObjectsRequest) returns (GetObjectsResponse) {};
     
+    rpc GetRelation(GetRelationRequest) returns (GetRelationResponse) {};
     rpc GetRelations(GetRelationsRequest) returns (GetRelationsResponse) {};
     
     rpc Check(CheckRequest) returns (CheckResponse) {};
 }
 
 message GetManifestRequest {
-    string name                                                 = 1;    // manifest name
-    string schema_version                                       = 2;    // manifest schema version
+    // manifest name (lc-string)
+    string name                                                 = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // manifest schema version
+    string schema_version                                       = 2;
 }
 
 message GetManifestResponse {
-    aserto.directory.common.v2.Manifest result                  = 1;    // manifest
+    // manifest instance
+    aserto.directory.common.v2.Manifest result                  = 1;    
+}
+
+message GetObjectTypeRequest {
+    // object type name (lc-string)
+    string name                                                 = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+}
+
+message GetObjectTypeResponse {
+    // object type instance
+    aserto.directory.common.v2.ObjectType result                = 1;
 }
 
 message GetObjectTypesRequest {
-    optional string name                                        = 1;    // object type name
+    // object type filter
+    aserto.directory.common.v2.ObjectTypeFilter object_type     = 1;
 }
 
 message GetObjectTypesResponse {
-    repeated aserto.directory.common.v2.ObjectType results      = 1;    // array of object types
+    // array of object types
+    repeated aserto.directory.common.v2.ObjectType results      = 1;
+}
+
+message GetObjectRequest {
+    // external object id (cs-string)
+    string id                                                   = 1     [ (validate.rules).string = {max_bytes : 128} ];    
+    // object type name (lc-string), must reference an existing object type
+    string type                                                 = 2     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // with relations, include relation instances reference by the object
+    bool with_relations                                         = 10;   
+}
+
+message GetObjectResponse {
+    // object instance
+    aserto.directory.common.v2.Object result                    = 1;
+    // array of incoming relations of object instance
+    repeated aserto.directory.common.v2.Relation incoming       = 2;
+    // array of outgoing relations of object instance
+    repeated aserto.directory.common.v2.Relation outgoing       = 3;
 }
 
 message GetObjectsRequest {
-    aserto.directory.common.v2.ObjectSelector object            = 1;    // object
+    // object filter
+    aserto.directory.common.v2.ObjectFilter object              = 1;    
 }
 
 message GetObjectsResponse {
-    repeated aserto.directory.common.v2.Object results          = 1;    // array of object instances
+    // array of object instances
+    repeated aserto.directory.common.v2.Object results          = 1;    
+}
+
+message GetRelationRequest {
+    // object type name (lc-string), must reference an existing object type
+    string object_type                                          = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // object identifier (cs-string)
+    string object_id                                            = 2     [ (validate.rules).string.min_len = 1];
+    // relation, must be a valid relation of object.type
+    string relation                                             = 3     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // subject type name (lc-string), must reference an existing object type
+    string subject_type                                         = 4     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // subject identifier (cs-string)
+    string subject_id                                           = 5     [ (validate.rules).string.min_len = 1];
+    // optional subject relation (lc-string), needed to express the members of group:eng are viewers of doc:readme (doc:readme#viewer@group:eng#member).
+    optional string subject_relation                            = 6     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // with objects, include object instances referenced by the relation
+    bool with_objects                                           = 10;   
+}
+
+message GetRelationResponse {
+    // relation instance
+    aserto.directory.common.v2.Relation result                  = 1;
+    // map of objects referenced by the relation instance
+    map<string, aserto.directory.common.v2.Object> objects      = 2;    
 }
 
 message GetRelationsRequest {
-    aserto.directory.common.v2.ObjectSelector object            = 1;    // object
-    string relation                                             = 2;    // relation name
-    aserto.directory.common.v2.SubjectSelector subject          = 3;    // subject
+    // relation filter
+    aserto.directory.common.v2.RelationFilter relation          = 1;    
 }
 
 message GetRelationsResponse {
-    repeated aserto.directory.common.v2.Relation results        = 1;    // array of relation instances
+    // array of relation instances
+    repeated aserto.directory.common.v2.Relation results        = 1;    
 }
 
 message CheckRequest {
-    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
-    string relation                                             = 2;    // relation name
-    aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
+    // object type name (lc-string), must reference an existing object type
+    string object_type                                          = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // object identifier (cs-string)    
+    string object_id                                            = 2;
+    // relation, must be a valid relation of object.type
+    string relation                                             = 3     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // subject type name (lc-string), must reference an existing object type
+    string subject_type                                         = 4     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // subject identifier (cs-string)    
+    string subject_id                                           = 5;
+    // optional subject relation (lc-string)
+    optional string subject_relation                            = 6     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    // optional context object
+    google.protobuf.Struct context                              = 7;
 }
 
 message CheckResponse { 
-    bool check                                                  = 1;    // check result (BOOL)
+    // check result (true/false)
+    bool check                                                  = 1;    
 }

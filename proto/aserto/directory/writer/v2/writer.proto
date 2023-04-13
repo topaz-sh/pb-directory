@@ -9,7 +9,11 @@ import "google/protobuf/empty.proto";
 import "aserto/directory/common/v2/common.proto";
 
 service Writer {
-    // object type metadata methods
+    // manifest methods
+    rpc SetManifest(SetManifestRequest) returns (SetManifestResponse) {};
+    rpc DeleteManifest(DeleteManifestRequest) returns (DeleteManifestResponse) {};
+
+    // object type methods
     rpc SetObjectType(SetObjectTypeRequest) returns (SetObjectTypeResponse) {};
     rpc DeleteObjectType(DeleteObjectTypeRequest) returns (DeleteObjectTypeResponse) {};
 
@@ -22,52 +26,82 @@ service Writer {
     rpc DeleteRelation(DeleteRelationRequest) returns (DeleteRelationResponse) {};
 }
 
+message SetManifestRequest {
+    // manifest instance
+    aserto.directory.common.v2.Manifest manifest                = 1;
+}
+
+message SetManifestResponse {
+    // manifest instance
+    aserto.directory.common.v2.Manifest result                  = 1;
+}
+
+message DeleteManifestRequest {
+    // manifest filter
+    aserto.directory.common.v2.ManifestFilter manifest          = 1;
+}
+
+message DeleteManifestResponse {
+    // empty result
+    google.protobuf.Empty result                                = 1;
+}
+
 message SetObjectTypeRequest {
-    aserto.directory.common.v2.ObjectType object_type           = 1;    // object type instance
+    // object type instance
+    aserto.directory.common.v2.ObjectType object_type           = 1;
 }
 
 message SetObjectTypeResponse {
-    aserto.directory.common.v2.ObjectType result                = 1;    // object type instance
+    // object type instance
+    aserto.directory.common.v2.ObjectType result                = 1;
 }
 
 message DeleteObjectTypeRequest {
-    string name                                                 = 1;    // object type identifier
+    // object type filter
+    aserto.directory.common.v2.ObjectTypeFilter object_type     = 1;
 }
 
 message DeleteObjectTypeResponse {
-    google.protobuf.Empty result                                = 1;    // empty result
+    // empty result
+    google.protobuf.Empty result                                = 1;
 }
     
 message SetObjectRequest {
-    aserto.directory.common.v2.Object object                    = 1;    // object instance
+    // object instance
+    aserto.directory.common.v2.Object object                    = 1;
 }
     
-message SetObjectResponse { 
-    aserto.directory.common.v2.Object result                    = 1;    // object instance
+message SetObjectResponse {
+    // object instance
+    aserto.directory.common.v2.Object result                    = 1;
 }
     
 message DeleteObjectRequest {
-    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
+    // object
+    aserto.directory.common.v2.ObjectFilter object              = 1;
 }
     
-message DeleteObjectResponse {  
-    google.protobuf.Empty result                                = 1;    // empty result
+message DeleteObjectResponse {
+    // empty result
+    google.protobuf.Empty result                                = 1;
 }
     
-message SetRelationRequest {    
-    aserto.directory.common.v2.Relation relation                = 1;    // relation instance
+message SetRelationRequest {
+    // relation instance
+    aserto.directory.common.v2.Relation relation                = 1;
 }
     
-message SetRelationResponse {   
-    aserto.directory.common.v2.Relation result                  = 1;    // relation instance
+message SetRelationResponse {
+    // relation instance
+    aserto.directory.common.v2.Relation result                  = 1;
 }
     
 message DeleteRelationRequest {
-    aserto.directory.common.v2.ObjectIdentifier object          = 1;    // object
-    string relation                                             = 2;    // relation name
-    aserto.directory.common.v2.SubjectIdentifier subject        = 3;    // subject
+    // relation filter
+    aserto.directory.common.v2.RelationFilter relation          = 1;
 }
     
-message DeleteRelationResponse {    
-    google.protobuf.Empty result                                = 1;    // empty result
+message DeleteRelationResponse {
+    // empty result
+    google.protobuf.Empty result                                = 1;
 }

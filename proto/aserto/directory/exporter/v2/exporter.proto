@@ -27,15 +27,11 @@ message ExportResponse {
 
 enum Option {
     OPTION_UNKNOWN                                              = 0x0;    // nothing selected (default initialization value)
-    OPTION_METADATA_OBJECT_TYPES                                = 0x1;    // object type metadata
-    OPTION_METADATA_RELATION_TYPES                              = 0x2;    // relation type metadata
-    OPTION_METADATA_PERMISSIONS                                 = 0x4;    // permission metadata
-    OPTION_METADATA                                             = 0x7;    // all metadata = OPTION_METADATA_OBJECT_TYPES | OPTION_METADATA_RELATION_TYPES | OPTION_METADATA_PERMISSIONS
-    OPTION_DATA_OBJECTS                                         = 0x8;    // object instances
-    OPTION_DATA_RELATIONS                                       = 0x10;   // relation instances with id values
-    OPTION_DATA_RELATIONS_WITH_KEYS                             = 0x20;   // relation instances with key values
-    OPTION_DATA                                                 = 0x18;   // all data = OPTION_DATA_OBJECTS | OPTION_DATA_RELATIONS
-    OPTION_DATA_WITH_KEYS                                       = 0x28;   // all data with keys = OPTION_DATA_OBJECTS | OPTION_DATA_RELATIONS_WITH_KEYS
-    OPTION_ALL                                                  = 0x1F;   // all metadata and data = OPTION_METADATA | OPTION_DATA
-    OPTION_ALL_WITH_KEYS                                        = 0x2F;   // all metadata and data with keys = OPTION_METADATA | OPTION_DATA_WITH_KEYS
+    OPTION_MANIFEST                                             = 0x1;    // manifest (metadata)
+    OPTION_OBJECT_TYPES                                         = 0x2;    // object types (metadata)
+    OPTION_METADATA                                             = 0x3;    // all metadata = OPTION_MANIFEST | OPTION_OBJECT_TYPES  
+    OPTION_OBJECTS                                              = 0x4;    // object instances
+    OPTION_RELATIONS                                            = 0x8;    // relation instances
+    OPTION_DATA                                                 = 0x12;   // all data = OPTION_DATA_OBJECTS | OPTION_DATA_RELATIONS
+    OPTION_ALL                                                  = 0x15;   // all metadata and data = OPTION_METADATA | OPTION_DATA
 }
