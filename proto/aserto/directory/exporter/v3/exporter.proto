@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package aserto.directory.exporter.v2;
+package aserto.directory.exporter.v3;
 
-option go_package = "github.com/aserto-dev/go-directory/aserto/directory/exporter/v2;exporter"; 
+option go_package = "github.com/aserto-dev/go-directory/aserto/directory/exporter/v3;exporter"; 
 
-import "aserto/directory/common/v2/common.proto";
+import "aserto/directory/common/v3/common.proto";
 
 import "google/protobuf/timestamp.proto";
 
@@ -19,9 +19,9 @@ message ExportRequest {
 
 message ExportResponse {
     oneof msg {
-        aserto.directory.common.v2.Object object                = 2;    // object instance (data)
-        aserto.directory.common.v2.ObjectType object_type       = 3;    // object type instance (metadata)
-        aserto.directory.common.v2.Relation relation            = 4;    // relation instance (data)
+        aserto.directory.common.v3.Object object                = 2;    // object instance (data)
+        aserto.directory.common.v3.ObjectType object_type       = 3;    // object type instance (metadata)
+        aserto.directory.common.v3.Relation relation            = 4;    // relation instance (data)
     }
 }
 

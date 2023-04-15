@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-package aserto.directory.importer.v2;
+package aserto.directory.importer.v3;
 
-option go_package = "github.com/aserto-dev/go-directory/aserto/directory/importer/v2;importer"; 
+option go_package = "github.com/aserto-dev/go-directory/aserto/directory/importer/v3;importer"; 
 
-import "aserto/directory/common/v2/common.proto";
+import "aserto/directory/common/v3/common.proto";
 
 service Importer {
     rpc Import(stream ImportRequest) returns (stream ImportResponse) {};
@@ -13,10 +13,10 @@ service Importer {
 message ImportRequest {
     Opcode op_code                                              = 1;    // operation Opcode enum value
     oneof msg {
-        aserto.directory.common.v2.Manifest manifest            = 2;    // manifest import message
-        aserto.directory.common.v2.ObjectType object_type       = 3;    // object_type import message
-        aserto.directory.common.v2.Object object                = 4;    // object import message
-        aserto.directory.common.v2.Relation relation            = 5;    // relation import message
+        aserto.directory.common.v3.Manifest manifest            = 2;    // manifest import message
+        aserto.directory.common.v3.ObjectType object_type       = 3;    // object_type import message
+        aserto.directory.common.v3.Object object                = 4;    // object import message
+        aserto.directory.common.v3.Relation relation            = 5;    // relation import message
     }
 }
 

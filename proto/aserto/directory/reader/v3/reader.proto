@@ -1,15 +1,39 @@
 syntax = "proto3";
 
-package aserto.directory.reader.v2;
+package aserto.directory.reader.v3;
 
-option go_package = "github.com/aserto-dev/go-directory/aserto/directory/reader/v2;reader"; 
+option go_package = "github.com/aserto-dev/go-directory/aserto/directory/reader/v3;reader"; 
 
-import "aserto/directory/common/v2/common.proto";
+import "aserto/directory/common/v3/common.proto";
 import "google/protobuf/struct.proto";
 import "validate/validate.proto";
 
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
 service Reader {
-    rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {};
+    rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {
+        option (google.api.http) = {
+            get: "/api/v3/directory/manifest/{name=*/**}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "manifest"
+            description: "Returns manifest instance."
+            operation_id: "directory.reader.manifest"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
 
     rpc GetObjectType(GetObjectTypeRequest) returns (GetObjectTypeResponse) {};
     rpc GetObjectTypes(GetObjectTypesRequest) returns (GetObjectTypesResponse) {};
@@ -32,27 +56,32 @@ message GetManifestRequest {
 
 message GetManifestResponse {
     // manifest instance
-    aserto.directory.common.v2.Manifest result                  = 1;    
+    aserto.directory.common.v3.Manifest result                  = 1;    
 }
 
 message GetObjectTypeRequest {
+    // manifest name (lc-string)
+    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+
     // object type name (lc-string)
-    string name                                                 = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
+    string name                                                 = 2     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
 }
 
 message GetObjectTypeResponse {
     // object type instance
-    aserto.directory.common.v2.ObjectType result                = 1;
+    aserto.directory.common.v3.ObjectType result                = 1;
 }
 
 message GetObjectTypesRequest {
+    // manifest name (lc-string)
+    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
     // object type filter
-    aserto.directory.common.v2.ObjectTypeFilter object_type     = 1;
+    aserto.directory.common.v3.ObjectTypeFilter object_type     = 2;
 }
 
 message GetObjectTypesResponse {
     // array of object types
-    repeated aserto.directory.common.v2.ObjectType results      = 1;
+    repeated aserto.directory.common.v3.ObjectType results      = 1;
 }
 
 message GetObjectRequest {
@@ -66,21 +95,21 @@ message GetObjectRequest {
 
 message GetObjectResponse {
     // object instance
-    aserto.directory.common.v2.Object result                    = 1;
+    aserto.directory.common.v3.Object result                    = 1;
     // array of incoming relations of object instance
-    repeated aserto.directory.common.v2.Relation incoming       = 2;
+    repeated aserto.directory.common.v3.Relation incoming       = 2;
     // array of outgoing relations of object instance
-    repeated aserto.directory.common.v2.Relation outgoing       = 3;
+    repeated aserto.directory.common.v3.Relation outgoing       = 3;
 }
 
 message GetObjectsRequest {
     // object filter
-    aserto.directory.common.v2.ObjectFilter object              = 1;    
+    aserto.directory.common.v3.ObjectFilter object              = 1;    
 }
 
 message GetObjectsResponse {
     // array of object instances
-    repeated aserto.directory.common.v2.Object results          = 1;    
+    repeated aserto.directory.common.v3.Object results          = 1;    
 }
 
 message GetRelationRequest {
@@ -102,19 +131,19 @@ message GetRelationRequest {
 
 message GetRelationResponse {
     // relation instance
-    aserto.directory.common.v2.Relation result                  = 1;
+    aserto.directory.common.v3.Relation result                  = 1;
     // map of objects referenced by the relation instance
-    map<string, aserto.directory.common.v2.Object> objects      = 2;    
+    map<string, aserto.directory.common.v3.Object> objects      = 2;    
 }
 
 message GetRelationsRequest {
     // relation filter
-    aserto.directory.common.v2.RelationFilter relation          = 1;    
+    aserto.directory.common.v3.RelationFilter relation          = 1;    
 }
 
 message GetRelationsResponse {
     // array of relation instances
-    repeated aserto.directory.common.v2.Relation results        = 1;    
+    repeated aserto.directory.common.v3.Relation results        = 1;    
 }
 
 message CheckRequest {

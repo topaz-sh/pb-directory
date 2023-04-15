@@ -1,12 +1,13 @@
 syntax = "proto3";
 
-package aserto.directory.writer.v2;
+package aserto.directory.writer.v3;
 
-option go_package = "github.com/aserto-dev/go-directory/aserto/directory/writer/v2;writer";
+option go_package = "github.com/aserto-dev/go-directory/aserto/directory/writer/v3;writer";
 
 import "google/protobuf/empty.proto";
 
-import "aserto/directory/common/v2/common.proto";
+import "aserto/directory/common/v3/common.proto";
+import "validate/validate.proto";
 
 service Writer {
     // manifest methods
@@ -28,17 +29,17 @@ service Writer {
 
 message SetManifestRequest {
     // manifest instance
-    aserto.directory.common.v2.Manifest manifest                = 1;
+    aserto.directory.common.v3.Manifest manifest                = 1;
 }
 
 message SetManifestResponse {
     // manifest instance
-    aserto.directory.common.v2.Manifest result                  = 1;
+    aserto.directory.common.v3.Manifest result                  = 1;
 }
 
 message DeleteManifestRequest {
     // manifest filter
-    aserto.directory.common.v2.ManifestFilter manifest          = 1;
+    aserto.directory.common.v3.ManifestFilter manifest          = 1;
 }
 
 message DeleteManifestResponse {
@@ -47,18 +48,22 @@ message DeleteManifestResponse {
 }
 
 message SetObjectTypeRequest {
+    // manifest name (lc-string)
+    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
     // object type instance
-    aserto.directory.common.v2.ObjectType object_type           = 1;
+    aserto.directory.common.v3.ObjectType object_type           = 2;
 }
 
 message SetObjectTypeResponse {
     // object type instance
-    aserto.directory.common.v2.ObjectType result                = 1;
+    aserto.directory.common.v3.ObjectType result                = 1;
 }
 
 message DeleteObjectTypeRequest {
+    // manifest name (lc-string)
+    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
     // object type filter
-    aserto.directory.common.v2.ObjectTypeFilter object_type     = 1;
+    aserto.directory.common.v3.ObjectTypeFilter object_type     = 2;
 }
 
 message DeleteObjectTypeResponse {
@@ -68,17 +73,17 @@ message DeleteObjectTypeResponse {
     
 message SetObjectRequest {
     // object instance
-    aserto.directory.common.v2.Object object                    = 1;
+    aserto.directory.common.v3.Object object                    = 1;
 }
     
 message SetObjectResponse {
     // object instance
-    aserto.directory.common.v2.Object result                    = 1;
+    aserto.directory.common.v3.Object result                    = 1;
 }
     
 message DeleteObjectRequest {
     // object
-    aserto.directory.common.v2.ObjectFilter object              = 1;
+    aserto.directory.common.v3.ObjectFilter object              = 1;
 }
     
 message DeleteObjectResponse {
@@ -88,17 +93,17 @@ message DeleteObjectResponse {
     
 message SetRelationRequest {
     // relation instance
-    aserto.directory.common.v2.Relation relation                = 1;
+    aserto.directory.common.v3.Relation relation                = 1;
 }
     
 message SetRelationResponse {
     // relation instance
-    aserto.directory.common.v2.Relation result                  = 1;
+    aserto.directory.common.v3.Relation result                  = 1;
 }
     
 message DeleteRelationRequest {
     // relation filter
-    aserto.directory.common.v2.RelationFilter relation          = 1;
+    aserto.directory.common.v3.RelationFilter relation          = 1;
 }
     
 message DeleteRelationResponse {
