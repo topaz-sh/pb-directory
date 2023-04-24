@@ -14,13 +14,48 @@ import "protoc-gen-openapiv2/options/annotations.proto";
 service Reader {
     rpc GetManifest(GetManifestRequest) returns (GetManifestResponse) {
         option (google.api.http) = {
-            get: "/api/v3/directory/manifest/{name=*/**}"
+            post: "/api/v3/directory/manifest"
+            body: "*"
+            additional_bindings: [
+                {
+                    get: "/api/v3/directory/manifest/{name}"
+                }
+            ]
         };
         option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
             tags: "directory"
             summary: "manifest"
             description: "Returns manifest instance."
-            operation_id: "directory.reader.manifest"
+            operation_id: "directory.reader.manifest.get"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
+    
+    rpc GetObject(GetObjectRequest) returns (GetObjectResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/object"
+            body: "*"
+            additional_bindings: [
+                {
+                    get: "/api/v3/directory/object/{type}/{id}"
+                }
+            ]
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "object"
+            description: "Returns object instance."
+            operation_id: "directory.reader.object.get"
             deprecated: false
             security: {
                 security_requirement: {
@@ -35,16 +70,105 @@ service Reader {
         };
     };
 
-    rpc GetObjectType(GetObjectTypeRequest) returns (GetObjectTypeResponse) {};
-    rpc GetObjectTypes(GetObjectTypesRequest) returns (GetObjectTypesResponse) {};
+    rpc GetObjects(GetObjectsRequest) returns (GetObjectsResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/objects"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "objects"
+            description: "Returns object instances."
+            operation_id: "directory.reader.objects.get"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
     
-    rpc GetObject(GetObjectRequest) returns (GetObjectResponse) {};
-    rpc GetObjects(GetObjectsRequest) returns (GetObjectsResponse) {};
+    rpc GetRelation(GetRelationRequest) returns (GetRelationResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/relation"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "relation"
+            description: "Returns relation instance."
+            operation_id: "directory.reader.relation.get"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
+
+    rpc GetRelations(GetRelationsRequest) returns (GetRelationsResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/relations"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "relations"
+            description: "Returns object relations."
+            operation_id: "directory.reader.relations.get"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
     
-    rpc GetRelation(GetRelationRequest) returns (GetRelationResponse) {};
-    rpc GetRelations(GetRelationsRequest) returns (GetRelationsResponse) {};
-    
-    rpc Check(CheckRequest) returns (CheckResponse) {};
+    rpc Check(CheckRequest) returns (CheckResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/check"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "check"
+            description: "Returns check permission outcome."
+            operation_id: "directory.reader.check"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
 }
 
 message GetManifestRequest {
@@ -59,36 +183,11 @@ message GetManifestResponse {
     aserto.directory.common.v3.Manifest result                  = 1;    
 }
 
-message GetObjectTypeRequest {
-    // manifest name (lc-string)
-    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
-
-    // object type name (lc-string)
-    string name                                                 = 2     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
-}
-
-message GetObjectTypeResponse {
-    // object type instance
-    aserto.directory.common.v3.ObjectType result                = 1;
-}
-
-message GetObjectTypesRequest {
-    // manifest name (lc-string)
-    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
-    // object type filter
-    aserto.directory.common.v3.ObjectTypeFilter object_type     = 2;
-}
-
-message GetObjectTypesResponse {
-    // array of object types
-    repeated aserto.directory.common.v3.ObjectType results      = 1;
-}
-
 message GetObjectRequest {
-    // external object id (cs-string)
-    string id                                                   = 1     [ (validate.rules).string = {max_bytes : 128} ];    
     // object type name (lc-string), must reference an existing object type
-    string type                                                 = 2     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    string type                                                 = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // external object id (cs-string)
+    string id                                                   = 2     [ (validate.rules).string = {max_bytes : 128} ];    
     // with relations, include relation instances reference by the object
     bool with_relations                                         = 10;   
 }

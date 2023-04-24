@@ -5,26 +5,163 @@ package aserto.directory.writer.v3;
 option go_package = "github.com/aserto-dev/go-directory/aserto/directory/writer/v3;writer";
 
 import "google/protobuf/empty.proto";
-
 import "aserto/directory/common/v3/common.proto";
 import "validate/validate.proto";
 
+import "google/api/annotations.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
 service Writer {
     // manifest methods
-    rpc SetManifest(SetManifestRequest) returns (SetManifestResponse) {};
-    rpc DeleteManifest(DeleteManifestRequest) returns (DeleteManifestResponse) {};
+    rpc SetManifest(SetManifestRequest) returns (SetManifestResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/manifest"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "manifest"
+            description: "Set manifest."
+            operation_id: "directory.writer.manifest.set"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
 
-    // object type methods
-    rpc SetObjectType(SetObjectTypeRequest) returns (SetObjectTypeResponse) {};
-    rpc DeleteObjectType(DeleteObjectTypeRequest) returns (DeleteObjectTypeResponse) {};
+    rpc DeleteManifest(DeleteManifestRequest) returns (DeleteManifestResponse) {
+        option (google.api.http) = {
+            delete: "/api/v3/directory/manifest/{name}"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "manifest"
+            description: "Delete manifest."
+            operation_id: "directory.writer.manifest.delete"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
 
     // object methods
-    rpc SetObject(SetObjectRequest) returns (SetObjectResponse) {};
-    rpc DeleteObject(DeleteObjectRequest) returns (DeleteObjectResponse) {};
+    rpc SetObject(SetObjectRequest) returns (SetObjectResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/object"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "object"
+            description: "Set object."
+            operation_id: "directory.writer.object.set"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
+
+    rpc DeleteObject(DeleteObjectRequest) returns (DeleteObjectResponse) {
+        option (google.api.http) = {
+            delete: "/api/v3/directory/object/{type}/{id}"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "object"
+            description: "Delete object."
+            operation_id: "directory.writer.object.delete"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
 
     // relation methods
-    rpc SetRelation(SetRelationRequest) returns (SetRelationResponse) {};
-    rpc DeleteRelation(DeleteRelationRequest) returns (DeleteRelationResponse) {};
+    rpc SetRelation(SetRelationRequest) returns (SetRelationResponse) {
+        option (google.api.http) = {
+            post: "/api/v3/directory/relation"
+            body: "*"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "relation"
+            description: "Set relation."
+            operation_id: "directory.writer.relation.set"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
+
+    rpc DeleteRelation(DeleteRelationRequest) returns (DeleteRelationResponse) {
+        option (google.api.http) = {
+            delete: "/api/v3/directory/relation"
+            body: "relation"
+            additional_bindings: []
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            tags: "directory"
+            summary: "relation"
+            description: "Delete relation."
+            operation_id: "directory.writer.relation.delete"
+            deprecated: false
+            security: {
+                security_requirement: {
+					key: "AuthorizerAPIKey";
+					value: {}
+				}
+                security_requirement: {
+					key: "TenantID";
+					value: {}
+				}
+            }
+        };
+    };
 }
 
 message SetManifestRequest {
@@ -38,8 +175,8 @@ message SetManifestResponse {
 }
 
 message DeleteManifestRequest {
-    // manifest filter
-    aserto.directory.common.v3.ManifestFilter manifest          = 1;
+    // manifest name (lc-string)
+    string name                                                 = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
 }
 
 message DeleteManifestResponse {
@@ -47,30 +184,6 @@ message DeleteManifestResponse {
     google.protobuf.Empty result                                = 1;
 }
 
-message SetObjectTypeRequest {
-    // manifest name (lc-string)
-    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
-    // object type instance
-    aserto.directory.common.v3.ObjectType object_type           = 2;
-}
-
-message SetObjectTypeResponse {
-    // object type instance
-    aserto.directory.common.v3.ObjectType result                = 1;
-}
-
-message DeleteObjectTypeRequest {
-    // manifest name (lc-string)
-    string manifest                                             = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
-    // object type filter
-    aserto.directory.common.v3.ObjectTypeFilter object_type     = 2;
-}
-
-message DeleteObjectTypeResponse {
-    // empty result
-    google.protobuf.Empty result                                = 1;
-}
-    
 message SetObjectRequest {
     // object instance
     aserto.directory.common.v3.Object object                    = 1;
@@ -82,8 +195,10 @@ message SetObjectResponse {
 }
     
 message DeleteObjectRequest {
-    // object
-    aserto.directory.common.v3.ObjectFilter object              = 1;
+    // object type name (lc-string), must reference an existing object type
+    string type                                                 = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
+    // external object id (cs-string)
+    string id                                                   = 2     [ (validate.rules).string = {max_bytes : 128} ];    
 }
     
 message DeleteObjectResponse {

@@ -86,12 +86,6 @@ message ManifestFilter {
     optional string name                                = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];    
 }
 
-// object type selection filter, an empty filter instance selects all object types
-message ObjectTypeFilter {
-    // object type name (lc-string), must reference an existing object type
-    string name                                         = 1     [ (validate.rules).string = {pattern : "^[a-z][a-z0-9_]{1,62}[a-z0-9]$", max_bytes : 64} ];
-}
-
 // object selection filter, an empty filter instance selects all object instances
 message ObjectFilter {
     // object type name (lc-string), must reference an existing object type

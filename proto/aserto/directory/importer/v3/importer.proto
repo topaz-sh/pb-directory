@@ -14,7 +14,6 @@ message ImportRequest {
     Opcode op_code                                              = 1;    // operation Opcode enum value
     oneof msg {
         aserto.directory.common.v3.Manifest manifest            = 2;    // manifest import message
-        aserto.directory.common.v3.ObjectType object_type       = 3;    // object_type import message
         aserto.directory.common.v3.Object object                = 4;    // object import message
         aserto.directory.common.v3.Relation relation            = 5;    // relation import message
     }
@@ -22,10 +21,8 @@ message ImportRequest {
 
 message ImportResponse {
     ImportCounter manifest                                      = 1;    // object_type import counter
-    ImportCounter object_type                                   = 2;    // object_type import counter
     ImportCounter object                                        = 3;    // object import counter
     ImportCounter relation                                      = 4;    // object_type import counter
-
 }
 
 message ImportCounter {
